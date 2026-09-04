@@ -11,21 +11,23 @@ Usage:
 
 import argparse
 import sqlite3
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
 
 # Reference palette, light-mode categorical slots 1 and 2.
-CAPACITY_COLOR = "#2a78d6"
-CYCLES_COLOR = "#eb6834"
-INK_PRIMARY = "#0b0b0b"
-INK_SECONDARY = "#52514e"
-SURFACE = "#ffffff"
-GRID = "#dedddb"
+CAPACITY_COLOR: str = "#2a78d6"
+CYCLES_COLOR: str = "#eb6834"
+INK_PRIMARY: str = "#0b0b0b"
+INK_SECONDARY: str = "#52514e"
+SURFACE: str = "#ffffff"
+GRID: str = "#dedddb"
 
-QUERY = """
+QUERY: str = """
 SELECT date, cycle_count, max_capacity
 FROM battery_condition
 WHERE max_capacity IS NOT NULL AND cycle_count IS NOT NULL
@@ -33,7 +35,7 @@ ORDER BY date
 """
 
 
-def read_rows(db_path: Path):
+def read_rows(db_path: Path) -> tuple[list[datetime], list[float], list[int]]:
     """Return (dates, max_capacity, cycle_count) from the database."""
     with sqlite3.connect(f"file:{db_path}?mode=ro", uri=True) as conn:
         rows = conn.execute(QUERY).fetchall()
@@ -48,7 +50,7 @@ def read_rows(db_path: Path):
     return dates, capacity, cycles
 
 
-def style():
+def style() -> None:
     """FiveThirtyEight, but on a white background."""
     plt.style.use("fivethirtyeight")
     plt.rcParams.update(
@@ -74,7 +76,13 @@ def style():
     )
 
 
-def annotate_last(ax, x, y, color, fmt):
+def annotate_last(
+    ax: Axes,
+    x: Sequence[datetime],
+    y: Sequence[float],
+    color: str,
+    fmt: str,
+) -> None:
     """Direct-label the most recent point instead of a legend."""
     ax.plot(x[-1], y[-1], marker="o", markersize=8, color=color, zorder=5)
     ax.annotate(
@@ -91,7 +99,7 @@ def annotate_last(ax, x, y, color, fmt):
     )
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "db",
@@ -100,7 +108,9 @@ def main():
         type=Path,
         help="path to the battery_condition SQLite database",
     )
-    parser.add_argument("-o", "--output", type=Path, help="save to a file instead of showing a window")
+    parser.add_argument(
+        "-o", "--output", type=Path, help="save to a file instead of showing a window"
+    )
     args = parser.parse_args()
 
     dates, capacity, cycles = read_rows(args.db)
@@ -133,7 +143,15 @@ def main():
     ax_cyc.xaxis.set_minor_locator(mdates.MonthLocator(bymonth=(1, 4, 7, 10)))
     ax_cyc.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
 
-    fig.suptitle("Battery health over time", x=0.085, y=0.985, ha="left", va="top", fontsize=17, fontweight="bold")
+    fig.suptitle(
+        "Battery health over time",
+        x=0.085,
+        y=0.985,
+        ha="left",
+        va="top",
+        fontsize=17,
+        fontweight="bold",
+    )
     fig.text(
         0.085,
         0.928,
