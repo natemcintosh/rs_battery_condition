@@ -20,3 +20,16 @@ Couldn't this just be a pretty basic shell script? Definitely. But I want to get
     - `30 6 * * *` means run the tool every day at 06:30. See a site like [this](https://crontab.guru) to help figure out how often you want to run the tool. 
     - The ` >> /tmp/get_battery_condition.log 2>&1` will pipe any errors to the log `/tmp/get_battery_condition.log`. Useful for debugging issues while setting up the cronjob. 
     - Be *sure* that all paths are absolute paths. Cron does not run in the same interactive environment with the same paths as you do, and so needs to be pointed directly to everything. 
+---
+## Plotting
+`plot_battery_condition.py` draws maximum capacity and cycle count over time from the database. It is a [uv](https://docs.astral.sh/uv/) script, so it declares its own dependencies and needs no virtualenv setup:
+
+```
+./plot_battery_condition.py                         # opens a window, uses ./battery_condition.db
+./plot_battery_condition.py -o battery.png          # save to a file instead
+./plot_battery_condition.py /path/to/your.db -o battery.png
+```
+
+Here's what nearly six years of readings from my own laptop look like:
+
+![Maximum capacity and cycle count plotted over time, from January 2021 to August 2026. Capacity steps down from 100% to 84% while the cycle count climbs to 405.](battery_condition.png)
