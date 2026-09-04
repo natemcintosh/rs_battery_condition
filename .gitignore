@@ -1,2 +1,5 @@
 /target
-battery_condition.db
+.DS_Store
+*.db
+*.db-shm
+*.db-wal
